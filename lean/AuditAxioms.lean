@@ -56,3 +56,5 @@ open RateInheritanceDavies
 #print axioms linearized_power_floor_from_coherent_gap
 #print axioms pinching_mlsi_resource_horizon_nogo
 #print axioms dilution_recedes_horizon_power
+#print axioms standing_wave_boundary_amplitude_le_two_inv_N
+#print axioms odd_parity_spectator_eigenvalues

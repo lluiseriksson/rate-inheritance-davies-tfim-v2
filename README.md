@@ -17,7 +17,7 @@ Key verified results:
 ## Reproducing All Checks
 
 ```bash
-# 1. Standalone zero-Mathlib Lean 4.36.0 (37 audited theorems, [propext, Quot.sound])
+# 1. Standalone zero-Mathlib Lean 4.36.0 (39 audited theorems, [propext, Quot.sound])
 lake build
 lake env lean -DwarningAsError=true lean/AuditAxioms.lean
 

@@ -40,6 +40,10 @@ def test_suite3_exact_rational_2site_pythagorean_tfim() -> None:
     assert res["S1z_w0_deloc_w_gt1_sq"] == "17/25"
     assert res["S1z_bohr_freqs"] == [-10, -6, 0, 6, 10]
     assert res["S1x_bohr_freqs"] == [-8, -2, 2, 8]
+    assert res["exact_channels"]["Sz"]["rate_z2_Kcent"] == "54992521/73469952"
+    assert res["exact_channels"]["Sz"]["rate_x2_Kcent"] == "197423/569600"
+    assert res["odd_parity_Q2_eigenvalue"] == "257/2560"
+    assert res["bare_eta2_is_not_eigenoperator"] is True
 
 
 def test_suite4_bogoliubov_sum_rules() -> None:
@@ -47,6 +51,7 @@ def test_suite4_bogoliubov_sum_rules() -> None:
     assert res["N4_sum_Gamma"] == "9/4"
     assert res["N4_min_gap_Sx"] == "3/16"
     assert res["N4_l1_alpha_Sz"] == "7/5"
+    assert res["standing_wave_norm_identity"] is True
 
 
 def test_suite5_bkm_kms_frechet_and_prop84_refutation() -> None:

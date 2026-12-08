@@ -1473,4 +1473,120 @@ theorem dilution_recedes_horizon_power
   have h2 : (B * C_dil) / RatQ.ofNat N < P_max := RatQ.div_lt_of_lt_mul hNpos hlarge
   exact RatQ.lt_of_le_of_lt h1 h2
 
+/-- Theorem 38 (Exact Open-TFIM Standing-Wave Boundary Amplitude Bound `Φ_{1k}² ≤ 2 / N`):
+    For every `h > J > 0`, `c ∈ [-1, 1]` (`c = cos q_k`), and `N ≥ 1`, using the exact identity
+    `(h² + J² - 2 h J c) - h² (1 - c²) = (J - h c)² ≥ 0` and `h(h - J c) ≥ 0`,
+    `2 h² (1 - c²) / (N (h² + J² - 2 h J c) + h (h - J c)) ≤ 2 / N`. -/
+theorem standing_wave_boundary_amplitude_le_two_inv_N (h J c : RatQ) (N : Nat) (hN : 0 < N)
+    (hJ : 0 < J) (hgt : J < h) (hc_lo : -(1 : RatQ) ≤ c) (hc_hi : c ≤ 1) :
+    let epsSq : RatQ := h * h + J * J - (2 : RatQ) * (h * J * c)
+    let tail  : RatQ := h * (h - J * c)
+    ((2 : RatQ) * (h * h * (1 - c * c))) / (RatQ.ofNat N * epsSq + tail) ≤ (2 : RatQ) / RatQ.ofNat N := by
+  intro epsSq tail
+  have hh_pos : 0 < h := RatQ.lt_of_lt_of_le hJ hgt.1
+  have h1c : 0 ≤ h - J * c := by
+    have hJc : J * c ≤ J := by
+      have := RatQ.mul_le_mul_of_nonneg_left hJ.1 hc_hi
+      rw [RatQ.mul_one] at this; exact this
+    exact RatQ.sub_nonneg_of_le (RatQ.le_trans hJc hgt.1)
+  have htail_nn : 0 ≤ tail := RatQ.mul_nonneg hh_pos.1 h1c
+  have hgap : (h - J) * (h - J) ≤ epsSq := by
+    dsimp only [epsSq]
+    apply RatQ.le_of_sub_nonneg
+    have h2 : (2 : RatQ) = 1 + 1 := Quotient.sound (by show (2 : Int) * (1 * 1) = (1 * 1 + 1 * 1) * 1; omega)
+    have hdiff : (h * h + J * J - (2 : RatQ) * (h * J * c)) - (h - J) * (h - J) =
+                 (2 : RatQ) * (h * J) * (1 - c) := by
+      rw [RatQ.sub_mul, RatQ.mul_sub, RatQ.mul_sub, RatQ.mul_sub, RatQ.mul_one, RatQ.mul_comm J h]
+      rw [h2, RatQ.right_distrib, RatQ.one_mul, RatQ.right_distrib, RatQ.one_mul]
+      simp only [RatQ.sub_eq_add_neg, RatQ.neg_add, RatQ.neg_neg, RatQ.right_distrib]
+      have ha1 : h * h + -(h * h) = 0 := RatQ.add_right_neg _
+      have ha2 : J * J + -(J * J) = 0 := RatQ.add_right_neg _
+      have hreorder : h * h + J * J + (-(h * J * c) + -(h * J * c)) +
+                      (-(h * h) + h * J + (h * J + -(J * J))) =
+                      (h * h + -(h * h)) + (J * J + -(J * J)) +
+                      (h * J + h * J + (-(h * J * c) + -(h * J * c))) := by ac_rfl
+      rw [hreorder, ha1, ha2, RatQ.zero_add, RatQ.zero_add]
+    rw [hdiff]
+    have h2nn : (0 : RatQ) ≤ 2 := by show (0 : Int) * 1 ≤ 2 * 1; omega
+    exact RatQ.mul_nonneg (RatQ.mul_nonneg h2nn (RatQ.mul_nonneg hh_pos.1 hJ.1)) (RatQ.sub_nonneg_of_le hc_hi)
+  have hhj_pos : 0 < h - J := by
+    refine ⟨RatQ.sub_nonneg_of_le hgt.1, ?_⟩
+    intro heq
+    have h1 : h = J := by
+      calc h = (h - J) + J := by rw [RatQ.sub_eq_add_neg, RatQ.add_assoc, RatQ.add_left_neg, RatQ.add_zero]
+        _ = 0 + J := by rw [← heq]
+        _ = J := RatQ.zero_add J
+    exact hgt.2 h1.symm
+  have heps_pos : 0 < epsSq := RatQ.pos_of_pos_le (RatQ.mul_pos hhj_pos hhj_pos) hgap
+  have hNpos : (0 : RatQ) < RatQ.ofNat N := RatQ.ofNat_pos hN
+  have hden_ge : RatQ.ofNat N * epsSq ≤ RatQ.ofNat N * epsSq + tail := by
+    have := RatQ.add_le_add (RatQ.le_refl (RatQ.ofNat N * epsSq)) htail_nn
+    rw [RatQ.add_zero] at this; exact this
+  have hsin_le : h * h * (1 - c * c) ≤ epsSq := by
+    dsimp only [epsSq]
+    apply RatQ.le_of_sub_nonneg
+    have h2 : (2 : RatQ) = 1 + 1 := Quotient.sound (by show (2 : Int) * (1 * 1) = (1 * 1 + 1 * 1) * 1; omega)
+    have hsq_id : (h * h + J * J - (2 : RatQ) * (h * J * c)) - h * h * (1 - c * c) =
+                  (J - h * c) * (J - h * c) := by
+      rw [RatQ.mul_sub, RatQ.mul_one, RatQ.sub_mul, RatQ.mul_sub, RatQ.mul_sub, h2,
+          RatQ.right_distrib, RatQ.one_mul]
+      simp only [RatQ.sub_eq_add_neg, RatQ.neg_add, RatQ.neg_neg]
+      have ha : h * h + -(h * h) = 0 := RatQ.add_right_neg _
+      have hr : h * h + J * J + (-(h * J * c) + -(h * J * c)) + (-(h * h) + h * h * (c * c)) =
+                (h * h + -(h * h)) + (J * J + -(J * (h * c)) + (-(h * c * J) + h * c * (h * c))) := by
+        have m1 : -(h * J * c) = -(J * (h * c)) := congrArg Neg.neg (by ac_rfl)
+        have m2 : -(h * J * c) = -(h * c * J) := congrArg Neg.neg (by ac_rfl)
+        have m3 : h * h * (c * c) = h * c * (h * c) := by ac_rfl
+        have m12 : -(h * J * c) + -(h * J * c) = -(J * (h * c)) + -(h * c * J) :=
+          Eq.trans (congrArg (· + -(h * J * c)) m1) (congrArg (-(J * (h * c)) + ·) m2)
+        rw [m12, m3]; ac_rfl
+      rw [hr, ha, RatQ.zero_add]
+    rw [hsq_id]; exact RatQ.sq_nonneg _
+  have h2nn : (0 : RatQ) ≤ 2 := by show (0 : Int) * 1 ≤ 2 * 1; omega
+  have hcsq_le : c * c ≤ 1 := by
+    apply RatQ.le_of_sub_nonneg
+    have hf : 1 - c * c = (1 - c) * (1 + c) := by
+      rw [RatQ.sub_mul, RatQ.left_distrib, RatQ.left_distrib, RatQ.one_mul, RatQ.one_mul, RatQ.mul_one]
+      simp only [RatQ.sub_eq_add_neg, RatQ.neg_add]
+      have : c + -c = 0 := RatQ.add_right_neg c
+      calc 1 + -(c * c) = 1 + 0 + -(c * c) := by rw [RatQ.add_zero]
+        _ = 1 + (c + -c) + -(c * c) := by rw [this]
+        _ = 1 + c + (-c + -(c * c)) := by ac_rfl
+    rw [hf]
+    have h1mc : 0 ≤ 1 - c := RatQ.sub_nonneg_of_le hc_hi
+    have h1pc : 0 ≤ 1 + c := by
+      have := RatQ.add_le_add (RatQ.le_refl (1 : RatQ)) hc_lo
+      rw [RatQ.add_right_neg] at this; exact this
+    exact RatQ.mul_nonneg h1mc h1pc
+  have hnum_nn : 0 ≤ (2 : RatQ) * (h * h * (1 - c * c)) :=
+    RatQ.mul_nonneg h2nn (RatQ.mul_nonneg (RatQ.sq_nonneg h) (RatQ.sub_nonneg_of_le hcsq_le))
+  have hstep1 : ((2 : RatQ) * (h * h * (1 - c * c))) / (RatQ.ofNat N * epsSq + tail) ≤
+                ((2 : RatQ) * (h * h * (1 - c * c))) / (RatQ.ofNat N * epsSq) :=
+    RatQ.div_le_div_of_le_right hnum_nn (RatQ.mul_pos hNpos heps_pos) hden_ge
+  have hstep2 : ((2 : RatQ) * (h * h * (1 - c * c))) / (RatQ.ofNat N * epsSq) ≤
+                (2 : RatQ) / RatQ.ofNat N := by
+    apply RatQ.div_le_of_le_mul (RatQ.mul_pos hNpos heps_pos)
+    have hcancel : (2 : RatQ) / RatQ.ofNat N * (RatQ.ofNat N * epsSq) = (2 : RatQ) * epsSq := by
+      calc (2 : RatQ) / RatQ.ofNat N * (RatQ.ofNat N * epsSq)
+          = ((2 : RatQ) / RatQ.ofNat N * RatQ.ofNat N) * epsSq := (RatQ.mul_assoc _ _ _).symm
+        _ = (2 : RatQ) * epsSq := by rw [RatQ.div_mul_cancel (RatQ.ne_zero_of_pos hNpos)]
+    rw [hcancel]
+    exact RatQ.mul_le_mul_of_nonneg_left h2nn hsin_le
+  exact RatQ.le_trans hstep1 hstep2
+
+/-- Theorem 39 (Exact Odd-Parity Anticommuting Spectator Mode Spectrum):
+    For an odd-parity Bogoliubov operator, each spectator mode `r` acts on diagonal `{|0⟩⟨0|, |1⟩⟨1|}`
+    coefficients `(a, b)` via `M_r(a, b) = (-γ₋(a + b), -γ₊(a + b))`: the parity vector `(1, -1)`
+    (representing `1 - 2 n_r`) is an exact zero eigenmode, and `(γ₋, γ₊)` (representing
+    `f_r (1 - n_r) + (1 - f_r) n_r`) has exact eigenvalue `-(γ₊ + γ₋)`. -/
+theorem odd_parity_spectator_eigenvalues (gp gm : RatQ) :
+    let act : RatQ → RatQ → RatQ × RatQ := fun a b => (-(gm * (a + b)), -(gp * (a + b)))
+    act 1 (-1) = (0, 0) ∧
+    act gm gp = (-(gp + gm) * gm, -(gp + gm) * gp) := by
+  intro act; dsimp only [act]
+  constructor
+  · rw [RatQ.add_right_neg, RatQ.mul_zero, RatQ.mul_zero, RatQ.neg_zero]
+  · rw [RatQ.add_comm gm gp, RatQ.neg_mul, RatQ.neg_mul, RatQ.mul_comm (gp + gm) gm,
+        RatQ.mul_comm (gp + gm) gp]
+
 end RateInheritanceDavies

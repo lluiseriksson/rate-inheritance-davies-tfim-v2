@@ -224,34 +224,80 @@ def suite3_exact_rational_2site_pythagorean_tfim() -> dict[str, object]:
 
     results_2site = {}
     O_z2 = sp.simplify(U.T * sp.kronecker_product(I2, sz) * U)
+    O_x2 = sp.simplify(U.T * sp.kronecker_product(I2, sx) * U)
     mean_z2 = sp.simplify((sig_ex * O_z2).trace())
-    O_z2_cent = O_z2 - mean_z2 * sp.eye(4)
+    O_z2_1cent = O_z2 - mean_z2 * sp.eye(4)
+
+    # Full global-kernel projection onto span{I, P} for S_1 = sigma_1^z
+    # Since <I, P>_sigma = Tr(sigma P) = p0 - p1 - p2 + p3, solve 2x2 Gram system!
+    I4 = sp.eye(4)
+    gII = kms_inner(s_norm, I4, I4)
+    gIP = kms_inner(s_norm, I4, P_eig)
+    gPP = kms_inner(s_norm, P_eig, P_eig)
+    G_KP = sp.Matrix([[gII, gIP], [gIP, gPP]])
+    rhs_z2 = sp.Matrix([kms_inner(s_norm, I4, O_z2), kms_inner(s_norm, P_eig, O_z2)])
+    c_IP = sp.simplify(G_KP.LUsolve(rhs_z2))
+    O_z2_Kcent = sp.simplify(O_z2 - c_IP[0] * I4 - c_IP[1] * P_eig)
+    assert sp.simplify(kms_inner(s_norm, I4, O_z2_Kcent)) == 0
+    assert sp.simplify(kms_inner(s_norm, P_eig, O_z2_Kcent)) == 0
+    assert sp.simplify(kms_inner(s_norm, I4, O_x2)) == 0
+    assert sp.simplify(kms_inner(s_norm, P_eig, O_x2)) == 0
 
     for label, Seig, freqs in [("Sx", S1x_eig, freqs_x), ("Sz", S1z_eig, freqs_z)]:
         L_sig = sp.zeros(4, 4)
         DO_z2 = sp.zeros(4, 4)
+        DO_x2 = sp.zeros(4, 4)
         E_comm = sp.Integer(0)
+        O_target = O_z2_1cent if label == "Sx" else O_z2_Kcent
         for w in freqs:
             Bw = sp.Matrix(4, 4, lambda m, n: Seig[m, n] if evals[n] - evals[m] == w else 0)
             gw = rate_q(w)
             L_sig += gw * lindblad_schr(Bw, sig_ex)
-            DO_z2 += gw * lindblad_heis(Bw, O_z2_cent)
+            DO_z2 += gw * lindblad_heis(Bw, O_target)
+            DO_x2 += gw * lindblad_heis(Bw, O_x2)
             ww = sp.sqrt(rate_q(w) * rate_q(-w))
-            Cw = Bw * O_z2_cent - O_z2_cent * Bw
+            Cw = Bw * O_target - O_target * Bw
             E_comm += sp.Rational(1, 2) * ww * kms_inner(s_norm, Cw, Cw)
         assert sp.simplify(L_sig) == sp.zeros(4, 4)
-        E_dir = sp.simplify(-kms_inner(s_norm, O_z2_cent, DO_z2))
+        E_dir = sp.simplify(-kms_inner(s_norm, O_target, DO_z2))
         assert sp.simplify(E_dir - E_comm) == 0
-        norm_cent = sp.simplify(kms_inner(s_norm, O_z2_cent, O_z2_cent))
+        norm_Kcent = sp.simplify(kms_inner(s_norm, O_target, O_target))
+        norm_1cent = sp.simplify(kms_inner(s_norm, O_z2_1cent, O_z2_1cent))
         norm_raw = sp.simplify(kms_inner(s_norm, O_z2, O_z2))
-        rate_cent = sp.simplify(E_dir / norm_cent)
+        rate_Kcent = sp.simplify(E_dir / norm_Kcent)
+        rate_1cent = sp.simplify(E_dir / norm_1cent)
         rate_raw = sp.simplify(E_dir / norm_raw)
-        assert rate_raw < rate_cent  # Exact uncentered identity-overlap deflation!
+        assert rate_raw < rate_1cent <= rate_Kcent
+        E_x2 = sp.simplify(-kms_inner(s_norm, O_x2, DO_x2))
+        rate_x2 = sp.simplify(E_x2 / kms_inner(s_norm, O_x2, O_x2))
         results_2site[label] = {
             "E_z2": str(E_dir),
-            "rate_z2_cent": str(rate_cent),
+            "rate_z2_Kcent": str(rate_Kcent),
+            "rate_z2_1cent": str(rate_1cent),
             "rate_z2_raw": str(rate_raw),
+            "rate_x2_Kcent": str(rate_x2),
         }
+
+    # Verify exact parity-dressed odd Bogoliubov eigenoperator vs bare eta_2 on N=2 S1 = sigma_1^x!
+    # The two Bogoliubov modes at J=3, h=2 have excitation energies 2*eps_1 = 2 (e0->e1, e2->e3) and 2*eps_2 = 8 (e0->e2, e1->e3).
+    # In ordered basis (|e0>, |e1>, |e2>, |e3>) = (|00_b>, |10_b>, |01_b>, |11_b>):
+    #   eta_1 = |00><10| + |01><11| (lowers by 2), eta_2 = |00><01| - |10><11| (lowers by 8),
+    #   (1 - 2 n_1) = diag(1, -1, 1, -1), so parity-dressed Q_2 = eta_2 (1 - 2 n_1) = |00><01| + |10><11|!
+    eta_2_bare = sp.Matrix([[0, 0, 1, 0], [0, 0, 0, -1], [0, 0, 0, 0], [0, 0, 0, 0]])
+    Q_2_dressed = sp.Matrix([[0, 0, 1, 0], [0, 0, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0]])
+    D_Sx_bare = sp.zeros(4, 4)
+    D_Sx_dressed = sp.zeros(4, 4)
+    for w in freqs_x:
+        Bw = sp.Matrix(4, 4, lambda m, n: S1x_eig[m, n] if evals[n] - evals[m] == w else 0)
+        gw = rate_q(w)
+        D_Sx_bare += gw * lindblad_heis(Bw, eta_2_bare)
+        D_Sx_dressed += gw * lindblad_heis(Bw, Q_2_dressed)
+    D_Sx_bare = sp.simplify(D_Sx_bare)
+    D_Sx_dressed = sp.simplify(D_Sx_dressed)
+    # Exact eigenvalue of -D_Sx on Q_2_dressed is (1/2) Gamma_2 = 257/2560, whereas bare eta_2 is NOT an eigenoperator!
+    lam_Q2 = sp.simplify(-D_Sx_dressed[0, 2] / Q_2_dressed[0, 2])
+    assert sp.simplify(D_Sx_dressed + lam_Q2 * Q_2_dressed) == sp.zeros(4, 4)
+    assert sp.simplify(D_Sx_bare + lam_Q2 * eta_2_bare) != sp.zeros(4, 4)
 
     return {
         "eigenvalues": evals,
@@ -259,6 +305,8 @@ def suite3_exact_rational_2site_pythagorean_tfim() -> dict[str, object]:
         "S1z_bohr_freqs": freqs_z,
         "S1x_bohr_freqs": freqs_x,
         "exact_channels": results_2site,
+        "odd_parity_Q2_eigenvalue": str(lam_Q2),
+        "bare_eta2_is_not_eigenoperator": True,
     }
 
 
@@ -282,10 +330,24 @@ def suite4_bogoliubov_sum_rules() -> dict[str, object]:
     g0 = Fraction(1, 1)
     assert Fraction(1, 2) * g0 * min(a * a for a in alpha) <= Fraction(2, 16) * g0
 
+    # Also verify exact symbolic open-TFIM standing-wave normalization identity:
+    # C_k^{-2} = N/2 + h(h - J c)/(2(h^2 + J^2 - 2 h J c)) and (h^2 + J^2 - 2 h J c) - h^2(1-c^2) = (J - h c)^2!
+    hs, Js, cs = sp.symbols("hs Js cs", real=True)
+    r = Js / hs
+    s2 = 1 - cs**2
+    den = (r - cs)**2 + s2
+    sin2_over_s = 2 * (r - cs) / den
+    cos2 = ((r - cs)**2 - s2) / den
+    tail = sp.simplify(sp.Rational(1, 4) - (sin2_over_s * cs + cos2) / 4)
+    expected_tail = hs * (hs - Js * cs) / (2 * (hs**2 + Js**2 - 2 * hs * Js * cs))
+    assert sp.simplify(tail - expected_tail) == 0
+    assert sp.simplify((hs**2 + Js**2 - 2 * hs * Js * cs) - hs**2 * (1 - cs**2) - (Js - hs * cs)**2) == 0
+
     return {
         "N4_sum_Gamma": str(sum(Gamma)),
         "N4_min_gap_Sx": str(Fraction(1, 2) * min(Gamma)),
         "N4_l1_alpha_Sz": str(l1),
+        "standing_wave_norm_identity": True,
     }
 
 

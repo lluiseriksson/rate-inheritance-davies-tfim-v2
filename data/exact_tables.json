@@ -45,20 +45,27 @@
     "exact_channels": {
       "Sx": {
         "E_z2": "92241/642500",
-        "rate_z2_cent": "2633993/3166976",
-        "rate_z2_raw": "10249/41280"
+        "rate_z2_Kcent": "2633993/3166976",
+        "rate_z2_1cent": "2633993/3166976",
+        "rate_z2_raw": "10249/41280",
+        "rate_x2_Kcent": "11051/22784"
       },
       "Sz": {
         "E_z2": "1341281/25700000",
-        "rate_z2_cent": "344709217/1140111360",
-        "rate_z2_raw": "1341281/14860800"
+        "rate_z2_Kcent": "54992521/73469952",
+        "rate_z2_1cent": "344709217/1140111360",
+        "rate_z2_raw": "1341281/14860800",
+        "rate_x2_Kcent": "197423/569600"
       }
-    }
+    },
+    "odd_parity_Q2_eigenvalue": "257/2560",
+    "bare_eta2_is_not_eigenoperator": true
   },
   "suite4_bogoliubov_sum_rules": {
     "N4_sum_Gamma": "9/4",
     "N4_min_gap_Sx": "3/16",
-    "N4_l1_alpha_Sz": "7/5"
+    "N4_l1_alpha_Sz": "7/5",
+    "standing_wave_norm_identity": true
   },
   "suite5_bkm_kms_frechet_and_prop84_refutation": {
     "frechet_C_u2_matches_BKM": true,

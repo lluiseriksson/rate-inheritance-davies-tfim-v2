@@ -2,8 +2,8 @@
 
 - **Lean 4 Toolchain:** `leanprover/lean4:v4.36.0` (standalone, zero Mathlib)
 - **Compiler Flags:** `-DwarningAsError=true` (`0 sorry`, `0 warnings`, `0 native_decide`)
-- **Audited Theorems:** 37 substantive theorems in `lean/RateInheritanceDavies.lean`, audited via `lean/AuditAxioms.lean`
-- **Axiom Footprint:** Strictly `[propext, Quot.sound]` across all 37 theorems (zero `sorryAx`, zero `Lean.ofReduceBool`, zero `Lean.trustCompiler`, zero `Classical.choice`)
+- **Audited Theorems:** 39 substantive theorems in `lean/RateInheritanceDavies.lean`, audited via `lean/AuditAxioms.lean`
+- **Axiom Footprint:** Strictly `[propext, Quot.sound]` across all 39 theorems (zero `sorryAx`, zero `Lean.ofReduceBool`, zero `Lean.trustCompiler`, zero `Classical.choice`)
 - **Zero-Float AST Audit:** `python src/ast_zero_float_audit.py` — 0 violations across `src/` and `tests/`
 - **Exact SymPy / Fraction Suite:** `python src/exact_verify.py` — 6/6 exact suites passed (output saved in `data/exact_tables.json`)
 - **Pytest Gate:** `pytest -W error -v` — 8/8 passed with 0 warnings
