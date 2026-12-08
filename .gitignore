@@ -1,0 +1,10 @@
+.lake/
+__pycache__/
+.pytest_cache/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+audit_out.txt

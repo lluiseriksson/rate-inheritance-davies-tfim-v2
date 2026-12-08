@@ -1,0 +1,13 @@
+name = "rate-inheritance-davies-tfim"
+version = "2.0.0"
+defaultTargets = ["RateInheritanceDavies", "AuditAxioms"]
+
+[[lean_lib]]
+name = "RateInheritanceDavies"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AuditAxioms"
+srcDir = "lean"
+moreLeanArgs = ["-DwarningAsError=true"]

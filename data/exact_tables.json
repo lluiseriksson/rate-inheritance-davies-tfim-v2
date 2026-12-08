@@ -1,0 +1,85 @@
+{
+  "suite1_strict_secular_and_coarse_graining": {
+    "strict_2level_gibbs_exact": true,
+    "strict_2level_commutator_identity": true,
+    "strict_2level_diag_offdiag_additive": true,
+    "coarse_3level_ladder_gibbs_entry22": 7,
+    "coarse_3level_kms_asym_pair": [
+      36,
+      4
+    ],
+    "coarse_3level_fork_pinching_entry12": 4,
+    "coarse_3level_fork_gibbs_coherence12": 71
+  },
+  "suite2_variational_and_deflation_witnesses": {
+    "subspace_kernel_drop": [
+      "1",
+      "1/2"
+    ],
+    "identity_overlap_deflation": [
+      "1/10",
+      "1"
+    ]
+  },
+  "suite3_exact_rational_2site_pythagorean_tfim": {
+    "eigenvalues": [
+      -5,
+      -3,
+      3,
+      5
+    ],
+    "S1z_w0_deloc_w_gt1_sq": "17/25",
+    "S1z_bohr_freqs": [
+      -10,
+      -6,
+      0,
+      6,
+      10
+    ],
+    "S1x_bohr_freqs": [
+      -8,
+      -2,
+      2,
+      8
+    ],
+    "exact_channels": {
+      "Sx": {
+        "E_z2": "92241/642500",
+        "rate_z2_cent": "2633993/3166976",
+        "rate_z2_raw": "10249/41280"
+      },
+      "Sz": {
+        "E_z2": "1341281/25700000",
+        "rate_z2_cent": "344709217/1140111360",
+        "rate_z2_raw": "1341281/14860800"
+      }
+    }
+  },
+  "suite4_bogoliubov_sum_rules": {
+    "N4_sum_Gamma": "9/4",
+    "N4_min_gap_Sx": "3/16",
+    "N4_l1_alpha_Sz": "7/5"
+  },
+  "suite5_bkm_kms_frechet_and_prop84_refutation": {
+    "frechet_C_u2_matches_BKM": true,
+    "phi_beta_nu_exact_identity": true,
+    "single_sector_cancellation": true,
+    "prop84_refutation": [
+      "9/4",
+      "1/2"
+    ],
+    "multisector_sandwich": [
+      "5/2",
+      "6",
+      "10"
+    ]
+  },
+  "suite6_resource_horizon_and_dilution": {
+    "linearized_power_ratio": "1",
+    "mlsi_power_floor": "1/10",
+    "dilution_recession_N33": [
+      "8/165",
+      "1/20"
+    ]
+  }
+}
